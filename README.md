@@ -1,6 +1,10 @@
 # Connect — Developer Portfolio & Hub
 
-A premium, responsive developer portfolio and personal hub built to showcase projects, skills, experience, and ways to connect with Yash Bajaj.
+A responsive developer portfolio and personal hub built to showcase projects, skills, experience, and ways to connect with Yash Bajaj.
+
+## Status
+
+**Production** — live at [connectyash.vercel.app](https://connectyash.vercel.app/).
 
 ## ✨ Highlights
 
@@ -8,7 +12,6 @@ A premium, responsive developer portfolio and personal hub built to showcase pro
 - Project showcase with structured project information
 - Smooth UI animations and interactions
 - Contact and social links
-- Modern developer-focused design
 - Vercel-ready deployment configuration
 
 ## 🛠️ Tech Stack
@@ -42,12 +45,10 @@ npm run preview
 
 ## 🌐 Links
 
-- Portfolio: https://yashbajaj02.vercel.app/
+- Portfolio: https://connectyash.vercel.app/
 - GitHub: https://github.com/yashbajaj02
 - LinkedIn: https://www.linkedin.com/in/yashbajaj02/
 
 ## 👨‍💻 Author
 
 **Yash Bajaj** — CSE (AI) student and full-stack developer.
-
-If you find the project useful or interesting, feel free to explore the repository and connect with me.
