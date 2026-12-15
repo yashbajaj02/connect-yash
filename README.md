@@ -52,3 +52,7 @@ npm run preview
 ## 👨‍💻 Author
 
 **Yash Bajaj** — CSE (AI) student and full-stack developer.
+
+## 📱 Mobile preview
+
+Open the live responsive portfolio: [connectyash.vercel.app](https://connectyash.vercel.app/)
