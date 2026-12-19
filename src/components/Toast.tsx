@@ -8,7 +8,7 @@ export type ToastMessage = {
 
 export function Toasts({ messages }: { messages: ToastMessage[] }) {
   return (
-    <div className="fixed right-4 top-24 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-3">
+    <div aria-live="polite" aria-atomic="true" className="fixed right-4 top-24 z-50 flex w-[min(360px,calc(100vw-2rem))] flex-col gap-3">
       <AnimatePresence>
         {messages.map((message) => (
           <motion.div

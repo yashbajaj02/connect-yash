@@ -41,7 +41,7 @@ export function extractPublicId(url: string): string | null {
   }
   try {
     const cleanUrl = url.split('?')[0];
-    const match = cleanUrl.match(/\/upload\/(?:[^\/]+\/)*(?:v\d+\/)?(.+)$/);
+    const match = cleanUrl.match(/\/upload\/(?:[^/]+\/)*(?:v\d+\/)?(.+)$/);
     if (!match || !match[1]) return null;
 
     let fullPath = match[1];
@@ -62,14 +62,14 @@ export function uploadImage(
   file: File,
   onProgress?: (progress: number) => void
 ): Promise<string> {
-  return new Promise(async (resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const validation = validateImageFile(file);
     if (!validation.valid) {
       return reject(new Error(validation.error || 'Invalid image file.'));
     }
 
-    try {
-      const timestamp = Math.floor(Date.now() / 1000);
+    void (async () => {
+      try {
       const folder = 'portfolio-projects';
 
       const formData = new FormData();
@@ -93,7 +93,7 @@ export function uploadImage(
         } else {
           return reject(new Error('Unauthorized to upload. Please sign in as admin.'));
         }
-      } catch (err) {
+      } catch {
         if (UPLOAD_PRESET) {
           formData.append('upload_preset', UPLOAD_PRESET);
         } else {
@@ -142,9 +142,10 @@ export function uploadImage(
       };
 
       xhr.send(formData);
-    } catch (err) {
-      reject(err instanceof Error ? err : new Error('Unexpected Cloudinary upload error.'));
-    }
+      } catch (err) {
+        reject(err instanceof Error ? err : new Error('Unexpected Cloudinary upload error.'));
+      }
+    })();
   });
 }
 

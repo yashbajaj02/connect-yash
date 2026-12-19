@@ -11,7 +11,7 @@ const particles = Array.from({ length: 46 }, (_, index) => ({
 
 export function Particles() {
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+    <div className="particle-layer pointer-events-none fixed inset-0 overflow-hidden">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(0,229,255,0.22),transparent_34%),radial-gradient(circle_at_80%_20%,rgba(182,75,255,0.18),transparent_30%),radial-gradient(circle_at_50%_90%,rgba(64,249,155,0.14),transparent_32%)]" />
       <div className="grid-mask absolute inset-0 opacity-60" />
       {particles.map((particle) => (

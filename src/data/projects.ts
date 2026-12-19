@@ -2,17 +2,30 @@ import { Project } from '../types';
 
 export const projects: Project[] = [
   {
+    id: "ipo-deals-project",
+    title: "IPO Deals",
+    description: "A mobile-first Indian IPO and allotment tracker for discovering upcoming issues, checking open bids, reviewing offer details, following listing timelines, and reading market signals.",
+    tech_stack: ["React", "TypeScript", "Market Data", "Responsive UI"],
+    thumbnail_url: "",
+    live_link: "https://app.ipodeals.workers.dev/",
+    github_link: "https://github.com/yashbajaj02/ipo-deals",
+    featured: true,
+    category: "Dashboard",
+    created_at: "2026-12-17T00:00:00.000Z",
+    display_order: 1
+  },
+  {
     id: "a99f87ae-3290-415f-9e68-5dd79f678278",
-    title: "Filewise (in progress)",
+    title: "Filewise",
     description: "A premium all-in-one file utility platform for converting, compressing, editing, merging, splitting, and optimizing PDF, image, and document files with a fast, secure, and modern user experience.",
     tech_stack: [],
     thumbnail_url: "https://res.cloudinary.com/atc7jukt/image/upload/v1785489426/portfolio-projects/csapndnqqryudfk8jyd5.png",
-    live_link: "to be coming",
-    github_link: "updated soon",
+    live_link: "",
+    github_link: "",
     featured: true,
     category: "Web App",
     created_at: "2026-07-31T09:17:07.505889+00:00",
-    display_order: 1
+    display_order: 2
   },
   {
     id: "a77ed9e4-c8e5-4ede-a145-8ba962cb0316",
@@ -39,7 +52,7 @@ export const projects: Project[] = [
     featured: true,
     category: "Web App",
     created_at: "2026-07-31T08:59:54.03247+00:00",
-    display_order: 2
+    display_order: 3
   },
   {
     id: "33303a90-b359-465e-9fff-0fae4c43be46",
@@ -64,6 +77,6 @@ export const projects: Project[] = [
     featured: false,
     category: "Web App",
     created_at: "2026-07-31T09:46:14.713873+00:00",
-    display_order: 3
+    display_order: 4
   }
 ];

@@ -30,10 +30,11 @@ import {
   Trash2,
   Zap,
 } from 'lucide-react';
-import { moveProjectUp, moveProjectDown, reorderProjects, normalizeDisplayOrder } from './lib/projectHelpers';
-import { FormEvent, useEffect, useMemo, useState } from 'react';
-import { Link, NavLink, Route, Routes, useNavigate } from 'react-router-dom';
+import { moveProjectUp, moveProjectDown, normalizeDisplayOrder } from './lib/projectHelpers';
+import { FormEvent, useEffect, useState } from 'react';
+import { Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ToastMessage, Toasts } from './components/Toast';
+import { Particles } from './components/Particles';
 import { useTheme } from './context/ThemeContext';
 import { contact } from './lib/constants';
 import {
@@ -133,9 +134,15 @@ function AppShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className={isDark ? 'dark min-h-screen bg-[#070b16] text-white' : 'light min-h-screen bg-[#eef7ff] text-slate-950'}>
-      <div className="fixed inset-0 -z-10 overflow-hidden bg-[radial-gradient(circle_at_85%_0%,rgba(32,66,120,0.34),transparent_34%),radial-gradient(circle_at_10%_100%,rgba(12,84,88,0.28),transparent_30%),radial-gradient(circle_at_58%_70%,rgba(110,98,53,0.20),transparent_26%)] light:bg-[radial-gradient(circle_at_85%_0%,rgba(59,130,246,0.20),transparent_34%),radial-gradient(circle_at_10%_100%,rgba(20,184,166,0.18),transparent_30%),radial-gradient(circle_at_58%_70%,rgba(168,85,247,0.12),transparent_26%)]" />
-      <header className="sticky top-3 z-40 px-4">
+    <div className={isDark ? 'dark site-root min-h-screen text-white' : 'light site-root min-h-screen text-slate-950'}>
+      <Particles />
+      <div className="ambient-field" aria-hidden="true">
+        <span className="ambient-blob ambient-blob-one" />
+        <span className="ambient-blob ambient-blob-two" />
+        <span className="ambient-blob ambient-blob-three" />
+      </div>
+      <header className="site-header sticky top-3 z-40 px-4">
+        <a href="#main-content" className="skip-link">Skip to content</a>
         <nav className="nav-shell mx-auto flex max-w-[1050px] items-center justify-between rounded-lg px-5 py-3">
           <Link to="/" className="brand-logo text-base font-extrabold tracking-tight">
             Yash Bajaj
@@ -165,14 +172,14 @@ function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </nav>
       </header>
-      <main className="mx-auto max-w-[1050px] px-4 pb-24 pt-12">{children}</main>
+      <main id="main-content" className="site-main relative z-10 mx-auto max-w-[1050px] px-4 pb-24 pt-12">{children}</main>
     </div>
   );
 }
 
 function PageTitle({ title, subtitle }: { title: string; subtitle?: string }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
+    <motion.div className="page-title" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }}>
       <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl">{title}</h1>
       {subtitle ? <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-400">{subtitle}</p> : null}
     </motion.div>
@@ -182,16 +189,16 @@ function PageTitle({ title, subtitle }: { title: string; subtitle?: string }) {
 function Home({ settings, projects }: { settings: SiteSettings; projects: Project[] }) {
   return (
     <div>
-      <section className="flex min-h-[640px] items-center">
-        <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
-          <div className="mb-9 inline-flex items-center gap-2 rounded-full bg-blue-500/10 px-4 py-2 text-sm font-bold text-blue-400">
+      <section className="hero-section grid min-h-[640px] items-center gap-12 lg:grid-cols-[1.02fr_0.98fr]">
+        <motion.div className="hero-copy" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+          <div className="hero-kicker mb-9 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold">
             <Zap className="h-4 w-4" />
             Available for projects
           </div>
-          <h1 className="max-w-3xl text-5xl font-black leading-tight tracking-tight sm:text-7xl">
+          <h1 className="hero-title max-w-3xl text-5xl font-black leading-tight tracking-tight sm:text-7xl">
             Hi, I&apos;m <span className="bg-gradient-to-r from-blue-500 via-sky-400 to-emerald-400 bg-clip-text text-transparent">Yash Bajaj</span>
           </h1>
-          <p className="mt-7 max-w-3xl text-xl leading-9 text-slate-400">{settings.heroSubtitle}</p>
+          <p className="hero-description mt-7 max-w-3xl text-xl leading-9 text-slate-400">{settings.heroSubtitle}</p>
           <div className="mt-9 flex flex-wrap gap-4">
             <Link to="/projects" className="premium-button inline-flex items-center gap-3 rounded-lg bg-white px-7 py-4 font-bold text-slate-950">
               View Projects <ArrowRight className="h-5 w-5" />
@@ -200,22 +207,43 @@ function Home({ settings, projects }: { settings: SiteSettings; projects: Projec
               Get in Touch
             </Link>
           </div>
+          <div className="hero-stats mt-12 grid max-w-xl grid-cols-3 gap-3">
+            <div><strong>03</strong><span>featured builds</span></div>
+            <div><strong>∞</strong><span>ideas in motion</span></div>
+            <div><strong>24/7</strong><span>curious mindset</span></div>
+          </div>
+        </motion.div>
+        <motion.div className="hero-stage" initial={{ opacity: 0, scale: 0.92, rotate: 2 }} animate={{ opacity: 1, scale: 1, rotate: 0 }} transition={{ duration: 0.75, delay: 0.12 }} aria-label="Abstract 3D digital workspace">
+          <div className="hero-stage-grid" />
+          <div className="hero-halo hero-halo-one" />
+          <div className="hero-halo hero-halo-two" />
+          <div className="hero-orbit hero-orbit-one" />
+          <div className="hero-orbit hero-orbit-two" />
+          <div className="hero-core">
+            <div className="hero-core-inner">
+              <span className="hero-core-label">BUILD / SHIP / REPEAT</span>
+              <span className="hero-core-mark">YB</span>
+              <span className="hero-core-caption">digital systems with a pulse</span>
+            </div>
+          </div>
+          <div className="hero-float-card hero-float-card-top"><span>01</span><b>Creative<br />engineering</b></div>
+          <div className="hero-float-card hero-float-card-bottom"><span className="hero-status-dot" /> <b>Systems online</b><small>React · AI · Motion</small></div>
         </motion.div>
       </section>
 
-      <section className="py-20">
+      <section className="content-section py-20">
         <h2 className="text-4xl font-extrabold">About Me</h2>
         <p className="mt-8 max-w-4xl text-xl leading-10 text-slate-400">{settings.aboutText}</p>
       </section>
 
-      <section className="py-20">
+      <section className="content-section py-20">
         <h2 className="text-4xl font-extrabold">Skills</h2>
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {settings.skills.map((skill, index) => {
             const SkillIcon = skillIcons[index % skillIcons.length];
             return (
-              <div key={skill} className="soft-card grid min-h-32 place-items-center rounded-lg p-6 text-center">
-                <SkillIcon className="mb-5 h-9 w-9 text-blue-400" />
+              <div key={skill} className="soft-card skill-card grid min-h-32 place-items-center rounded-lg p-6 text-center">
+                <span className="skill-icon"><SkillIcon className="h-7 w-7" /></span>
                 <h3 className="font-bold text-slate-300">{skill}</h3>
               </div>
             );
@@ -223,7 +251,7 @@ function Home({ settings, projects }: { settings: SiteSettings; projects: Projec
         </div>
       </section>
 
-      <section className="py-20">
+      <section className="content-section py-20">
         <h2 className="text-4xl font-extrabold">Technologies</h2>
         <div className="mt-10 flex flex-wrap gap-3">
           {settings.technologies.map((tech) => (
@@ -234,7 +262,7 @@ function Home({ settings, projects }: { settings: SiteSettings; projects: Projec
         </div>
       </section>
 
-      <section className="py-20">
+      <section className="content-section py-20">
         <div className="mb-10 flex items-center justify-between">
           <h2 className="text-4xl font-extrabold">Featured Projects</h2>
           <Link to="/projects" className="inline-flex items-center gap-2 font-bold text-blue-400">
@@ -244,7 +272,7 @@ function Home({ settings, projects }: { settings: SiteSettings; projects: Projec
         <ProjectCards projects={projects.filter((project) => project.featured).slice(0, 2)} />
       </section>
 
-      <section className="py-20">
+      <section className="content-section py-20">
         <h2 className="text-4xl font-extrabold">Connect</h2>
         <div className="mt-10 flex flex-wrap gap-4">
           <SocialButton icon={Instagram} label="Instagram" href={settings.instagram} />
@@ -253,7 +281,7 @@ function Home({ settings, projects }: { settings: SiteSettings; projects: Projec
         </div>
       </section>
 
-      <section className="soft-card my-20 rounded-lg p-12 text-center">
+      <section className="soft-card cta-card my-20 rounded-lg p-12 text-center">
         <h2 className="text-4xl font-extrabold">Let&apos;s Work Together</h2>
         <p className="mt-5 text-lg text-slate-400">Have a project in mind or want to collaborate? I&apos;d love to hear from you.</p>
         <Link to="/contact" className="premium-button mt-10 inline-flex items-center gap-3 rounded-lg bg-white px-8 py-4 font-bold text-slate-950">
@@ -273,6 +301,58 @@ function SocialButton({ icon: Icon, label, href }: { icon: typeof Instagram; lab
   );
 }
 
+function IpoDealsLogo() {
+  return (
+    <svg className="project-image ipo-logo-svg" viewBox="0 0 1200 650" role="img" aria-labelledby="ipo-logo-title ipo-logo-description">
+      <title id="ipo-logo-title">IPO Deals market intelligence logo</title>
+      <desc id="ipo-logo-description">An IPO document, upward market chart, currency cue, timeline, and offer insights wordmark.</desc>
+      <defs>
+        <linearGradient id="ipo-bg" x1="70" y1="30" x2="1120" y2="630" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#071426" /><stop offset="0.5" stopColor="#111A3B" /><stop offset="1" stopColor="#082F38" />
+        </linearGradient>
+        <linearGradient id="ipo-accent" x1="155" y1="165" x2="392" y2="397" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#76F8D7" /><stop offset="0.5" stopColor="#7EA5FF" /><stop offset="1" stopColor="#D59AFF" />
+        </linearGradient>
+        <linearGradient id="ipo-wordmark" x1="417" y1="252" x2="836" y2="252" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#76F8D7" /><stop offset="0.48" stopColor="#93B6FF" /><stop offset="1" stopColor="#D59AFF" />
+        </linearGradient>
+        <pattern id="ipo-grid" width="42" height="42" patternUnits="userSpaceOnUse"><path d="M42 0H0V42" stroke="#B9DFFF" strokeOpacity="0.08" /></pattern>
+        <filter id="ipo-shadow" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="22" stdDeviation="22" floodColor="#000817" floodOpacity="0.42" /></filter>
+        <filter id="ipo-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="8" result="blur" /><feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
+      </defs>
+      <rect width="1200" height="650" rx="40" fill="url(#ipo-bg)" />
+      <rect width="1200" height="650" rx="40" fill="url(#ipo-grid)" />
+      <circle cx="190" cy="170" r="320" fill="#76F8D7" fillOpacity="0.1" />
+      <circle cx="1080" cy="585" r="280" fill="#D59AFF" fillOpacity="0.1" />
+      <text x="78" y="84" fill="#A8BDD9" fontFamily="Inter, Arial, sans-serif" fontSize="17" fontWeight="700" letterSpacing="4">MARKET INTELLIGENCE / 01</text>
+      <circle cx="1089" cy="80" r="8" fill="#76F8D7" filter="url(#ipo-glow)" />
+      <text x="1110" y="86" fill="#76F8D7" fontFamily="Inter, Arial, sans-serif" fontSize="14" fontWeight="800" letterSpacing="2">LIVE</text>
+      <g filter="url(#ipo-shadow)">
+        <rect x="82" y="151" width="274" height="274" rx="58" fill="#0D1D36" fillOpacity="0.9" stroke="url(#ipo-accent)" strokeWidth="3" />
+        <rect x="103" y="172" width="232" height="232" rx="44" fill="url(#ipo-accent)" fillOpacity="0.12" stroke="#C6FFF2" strokeOpacity="0.18" />
+        <path d="M145 223C145 212 154 203 165 203H256L294 241V349C294 360 285 369 274 369H165C154 369 145 360 145 349V223Z" fill="#0B1730" stroke="#D5FFF6" strokeOpacity="0.45" strokeWidth="3" />
+        <path d="M256 203V241H294" fill="#76F8D7" fillOpacity="0.2" stroke="#76F8D7" strokeOpacity="0.7" strokeWidth="3" />
+        <path d="M170 321L199 293L224 309L271 254" stroke="#76F8D7" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" filter="url(#ipo-glow)" />
+        <path d="M257 254H271V268" stroke="#76F8D7" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+        <rect x="170" y="337" width="30" height="12" rx="6" fill="#728FFF" /><rect x="207" y="328" width="30" height="21" rx="6" fill="#A98DFF" /><rect x="244" y="314" width="30" height="35" rx="6" fill="#76F8D7" />
+        <circle cx="281" cy="220" r="22" fill="#182B4C" stroke="#D59AFF" strokeWidth="3" /><text x="281" y="227" textAnchor="middle" fill="#F4E9FF" fontFamily="Inter, Arial, sans-serif" fontSize="22" fontWeight="900">₹</text>
+      </g>
+      <text x="422" y="255" fill="url(#ipo-wordmark)" fontFamily="Inter, Arial, sans-serif" fontSize="88" fontWeight="900" letterSpacing="-5">IPO</text>
+      <text x="625" y="255" fill="#F4F8FF" fontFamily="Inter, Arial, sans-serif" fontSize="88" fontWeight="900" letterSpacing="-5">DEALS</text>
+      <rect x="426" y="284" width="132" height="5" rx="2.5" fill="#76F8D7" /><rect x="565" y="284" width="72" height="5" rx="2.5" fill="#7EA5FF" /><rect x="644" y="284" width="48" height="5" rx="2.5" fill="#D59AFF" />
+      <text x="425" y="337" fill="#B4C4DD" fontFamily="Inter, Arial, sans-serif" fontSize="22" fontWeight="600" letterSpacing="2">TRACK THE DEAL. READ THE SIGNAL.</text>
+      <g filter="url(#ipo-shadow)">
+        <rect x="423" y="402" width="680" height="112" rx="28" fill="#152849" fillOpacity="0.88" stroke="#B8D6FF" strokeOpacity="0.18" />
+        <circle cx="462" cy="458" r="22" fill="#76F8D7" fillOpacity="0.15" stroke="#76F8D7" strokeOpacity="0.6" /><path d="M452 458L459 465L473 450" stroke="#76F8D7" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+        <text x="500" y="449" fill="#EFFAFF" fontFamily="Inter, Arial, sans-serif" fontSize="19" fontWeight="800">UPCOMING IPOs</text><text x="500" y="478" fill="#8EA5C7" fontFamily="Inter, Arial, sans-serif" fontSize="15" fontWeight="600">Deal timelines</text>
+        <circle cx="720" cy="458" r="22" fill="#7EA5FF" fillOpacity="0.15" stroke="#7EA5FF" strokeOpacity="0.6" /><path d="M720 445V459L729 466" stroke="#AFC4FF" strokeWidth="3" strokeLinecap="round" />
+        <text x="758" y="449" fill="#EFFAFF" fontFamily="Inter, Arial, sans-serif" fontSize="19" fontWeight="800">OFFER INSIGHTS</text><text x="758" y="478" fill="#8EA5C7" fontFamily="Inter, Arial, sans-serif" fontSize="15" fontWeight="600">Market signals</text>
+      </g>
+      <text x="83" y="570" fill="#7F96B9" fontFamily="Inter, Arial, sans-serif" fontSize="16" fontWeight="700" letterSpacing="3">DISCOVER / ANALYSE / DECIDE</text><text x="1117" y="570" textAnchor="end" fill="#7F96B9" fontFamily="Inter, Arial, sans-serif" fontSize="16" fontWeight="700" letterSpacing="3">IPO.DEALS</text>
+    </svg>
+  );
+}
+
 function ProjectCards({ projects }: { projects: Project[] }) {
   return (
     <div className="grid w-full gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
@@ -286,19 +366,44 @@ function ProjectCards({ projects }: { projects: Project[] }) {
             viewport={{ once: true }}
             className="project-card overflow-hidden rounded-lg"
           >
-            <img
-              src={optimizedImage}
-              alt={project.title}
-              loading="lazy"
-              decoding="async"
-              className="project-image h-48 w-full object-cover"
-            />
+            {project.thumbnail_url ? (
+              <div className="project-image-frame h-48 w-full">
+                <img
+                  src={optimizedImage}
+                  alt={project.title}
+                  loading="lazy"
+                  decoding="async"
+                  className="project-image h-full w-full object-cover"
+                  onError={(event) => {
+                    event.currentTarget.hidden = true;
+                    event.currentTarget.nextElementSibling?.removeAttribute('hidden');
+                  }}
+                />
+                <div hidden className="project-image-fallback h-full w-full" aria-label={`${project.title} preview unavailable`}>
+                  <span>{project.category}</span>
+                  <strong>{project.title}</strong>
+                  <small>Preview coming soon</small>
+                </div>
+              </div>
+            ) : project.id === 'ipo-deals-project' ? (
+              <IpoDealsLogo />
+            ) : (
+              <div className="project-image project-image-placeholder grid h-48 w-full place-items-center" aria-label={`${project.title} preview placeholder`}>
+                <span><b>IPO</b><small>DEALS</small></span>
+              </div>
+            )}
             <div className="p-5">
               <div className="flex items-center gap-2">
                 <h3 className="text-xl font-extrabold">{project.title}</h3>
                 {project.featured ? <span className="text-yellow-400">*</span> : null}
               </div>
+              <span className="project-category">{project.category}</span>
               <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-400">{project.description}</p>
+              {project.tech_stack.length > 0 ? (
+                <div className="project-tech-list mt-4 flex flex-wrap gap-2">
+                  {project.tech_stack.slice(0, 4).map((tech) => <span key={tech}>{tech}</span>)}
+                </div>
+              ) : null}
               <div className="mt-5 flex gap-3">
                 {project.live_link ? (
                   <a href={project.live_link} target="_blank" rel="noreferrer" className="premium-button inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-bold text-slate-950">
@@ -331,19 +436,28 @@ function Projects({ projects }: { projects: Project[] }) {
 }
 
 function Contact({ settings, pushToast }: { settings: SiteSettings; pushToast: (text: string, tone?: ToastMessage['tone']) => void }) {
+  const [isSending, setIsSending] = useState(false);
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
-    const response = await fetch(formspreeEndpoint, {
-      method: 'POST',
-      body: new FormData(form),
-      headers: { Accept: 'application/json' },
-    });
-    if (response.ok) {
-      form.reset();
-      pushToast('Message sent successfully.', 'success');
-    } else {
-      pushToast('Message could not be sent.', 'error');
+    setIsSending(true);
+    try {
+      const response = await fetch(formspreeEndpoint, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' },
+      });
+      if (response.ok) {
+        form.reset();
+        pushToast('Message sent successfully.', 'success');
+      } else {
+        pushToast('Message could not be sent. Please try WhatsApp or email.', 'error');
+      }
+    } catch {
+      pushToast('Network error. Please try WhatsApp or email.', 'error');
+    } finally {
+      setIsSending(false);
     }
   }
 
@@ -378,14 +492,14 @@ function Contact({ settings, pushToast }: { settings: SiteSettings; pushToast: (
           </a>
         </div>
         <form onSubmit={submit} className="soft-card rounded-lg p-7">
-          <label className="mb-3 block text-sm font-bold text-slate-300">Name</label>
-          <input name="name" required placeholder="Your name" className="form-input mb-6" />
-          <label className="mb-3 block text-sm font-bold text-slate-300">Email</label>
-          <input name="email" type="email" required placeholder="your@email.com" className="form-input mb-6" />
-          <label className="mb-3 block text-sm font-bold text-slate-300">Message</label>
-          <textarea name="message" required rows={5} placeholder="Your message..." className="form-input mb-7 resize-none" />
-          <button className="inline-flex w-full items-center justify-center gap-3 rounded-lg bg-white px-7 py-4 font-bold text-slate-950">
-            Send Message <Send className="h-5 w-5" />
+          <label htmlFor="contact-name" className="mb-3 block text-sm font-bold text-slate-300">Name</label>
+          <input id="contact-name" name="name" required placeholder="Your name" className="form-input mb-6" />
+          <label htmlFor="contact-email" className="mb-3 block text-sm font-bold text-slate-300">Email</label>
+          <input id="contact-email" name="email" type="email" required placeholder="your@email.com" className="form-input mb-6" />
+          <label htmlFor="contact-message" className="mb-3 block text-sm font-bold text-slate-300">Message</label>
+          <textarea id="contact-message" name="message" required rows={5} placeholder="Tell me what you want to build..." className="form-input mb-7 resize-none" />
+          <button disabled={isSending} className="inline-flex w-full items-center justify-center gap-3 rounded-lg bg-white px-7 py-4 font-bold text-slate-950 disabled:cursor-wait disabled:opacity-65">
+            {isSending ? 'Sending...' : 'Send Message'} {!isSending ? <Send className="h-5 w-5" /> : null}
           </button>
         </form>
       </div>
@@ -438,14 +552,18 @@ function Admin({
         body: JSON.stringify({ password: pwd })
       });
       
-      if (res.ok) {
+      const responseBody = await res.json().catch(() => null);
+
+      if (res.ok && responseBody?.success) {
         sessionStorage.setItem('yash-admin', 'true');
         setLoggedIn(true);
         pushToast('Signed in.', 'success');
-      } else {
+      } else if (res.status === 401) {
         pushToast('Wrong password.', 'error');
+      } else {
+        pushToast(responseBody?.error || 'Admin API is unavailable. Restart the local server and try again.', 'error');
       }
-    } catch (error) {
+    } catch {
       pushToast('Authentication failed due to network error.', 'error');
     }
   }
@@ -737,12 +855,8 @@ function Admin({
                     <ArrowDown className="h-4 w-4" />
                   </button>
                   <div className="mx-1 h-4 w-px bg-slate-700" />
-                  <a href={project.live_link} target="_blank" rel="noreferrer" aria-label="Open live project" className="hover:text-blue-400 transition">
-                    <ExternalLink className="h-4 w-4" />
-                  </a>
-                  <a href={project.github_link} target="_blank" rel="noreferrer" aria-label="Open GitHub" className="hover:text-blue-400 transition">
-                    <Github className="h-4 w-4" />
-                  </a>
+                  {project.live_link ? <a href={project.live_link} target="_blank" rel="noreferrer" aria-label="Open live project" className="hover:text-blue-400 transition"><ExternalLink className="h-4 w-4" /></a> : null}
+                  {project.github_link ? <a href={project.github_link} target="_blank" rel="noreferrer" aria-label="Open GitHub" className="hover:text-blue-400 transition"><Github className="h-4 w-4" /></a> : null}
                   <button onClick={() => setEditing(project)} aria-label="Edit project" className="hover:text-blue-400 transition">
                     <Edit3 className="h-4 w-4" />
                   </button>
@@ -819,6 +933,7 @@ function emptyProject(): Project {
 }
 
 export default function App() {
+  const location = useLocation();
   const { messages, pushToast } = useToasts();
   const [projects, setProjectsState] = useState<Project[]>(initialProjects);
   const [settings, setSettingsState] = useState<SiteSettings>(readStoredSettings);
@@ -831,6 +946,16 @@ export default function App() {
   useEffect(() => {
     document.body.classList.remove('light-surface');
   }, []);
+
+  useEffect(() => {
+    const pageTitles: Record<string, string> = {
+      '/': 'Yash Bajaj | Developer, AI & Automation',
+      '/projects': 'Projects | Yash Bajaj',
+      '/contact': 'Contact | Yash Bajaj',
+      '/admin': 'Admin Dashboard | Yash Bajaj',
+    };
+    document.title = pageTitles[location.pathname] || 'Yash Bajaj | Portfolio';
+  }, [location.pathname]);
 
   async function persistToGitHub(newProjects: Project[]) {
     const res = await fetch('/api/save-projects', {

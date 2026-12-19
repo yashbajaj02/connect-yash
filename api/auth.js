@@ -23,7 +23,8 @@ export default async function handler(req, res) {
   const token = `${payload}|${signature}`;
 
   // Set the cookie (HttpOnly prevents XSS extraction, SameSite=Strict prevents CSRF)
-  const cookieValue = `admin_session=${token}; HttpOnly; Secure; SameSite=Strict; Path=/; Max-Age=${60 * 60 * 24 * 7}`;
+  const secureFlag = process.env.NODE_ENV === 'production' || process.env.VERCEL === '1' ? ' Secure;' : '';
+  const cookieValue = `admin_session=${token}; HttpOnly;${secureFlag} SameSite=Strict; Path=/; Max-Age=${60 * 60 * 24 * 7}`;
   res.setHeader('Set-Cookie', cookieValue);
 
   return res.status(200).json({ success: true });
